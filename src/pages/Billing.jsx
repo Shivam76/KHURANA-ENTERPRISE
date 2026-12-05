@@ -89,9 +89,14 @@ function Billing() {
     setBillData({ ...billData, products: billData.products.filter((_, i) => i !== idx) })
   }
 
-  const calculateSubtotal = () =>
-    billData.products.reduce((sum, p) => sum + (Number(p.price ?? p.sellingPrice ?? p.mrp ?? 0) * Number(p.qty || 0)), 0)
+ // const calculateSubtotal = () =>
+  //  billData.products.reduce((sum, p) => sum + (Number(p.sellingPrice ?? p.sellingPrice ?? p.mrp ?? 0) * Number(p.qty || 0)), 0)
 
+const calculateSubtotal = () =>
+  billData.products.reduce(
+    (sum, p) => sum + Number(p.price || 0) * Number(p.qty || 0),
+    0
+  )
   const canCreate = billData.shopName.trim() !== '' && billData.products.length > 0
 
   const handleCreateBill = async () => {
@@ -294,14 +299,14 @@ function Billing() {
                       <div className="product-info">
                         <span>{product.productName}</span>
                         <span>
-                          {product.qty} × {formatPrice(product.mrp)}
+                          {product.qty} × {formatPrice(product.price)}
                           <small style={{ marginLeft: '4px', color: '#888' }}>
                             (selling: {formatPrice(product.price)})
                           </small>
                         </span>
                       </div>
                       <div className="product-actions">
-                        <span>{formatPrice(product.mrp * product.qty)}</span>
+                        <span>{formatPrice(product.price * product.qty)}</span>
                         <button
                           onClick={() => removeProduct(idx)}
                           className="btn-remove"
