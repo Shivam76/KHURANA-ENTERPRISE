@@ -28,8 +28,8 @@ export const addProduct = async (productData) => {
 }
 
 // Updates quantity by adding qty to existing stock
-export const updateStockQty = async (name, price, qty) => {
-  const response = await fetch(getApiUrl(`/stock/${encodeURIComponent(name)}/${price}/${qty}`), {
+export const updateStockQty = async (name, sellingPrice, qty) => {
+  const response = await fetch(getApiUrl(`/stock/${encodeURIComponent(name)}/${sellingPrice}/${qty}`), {
     method: 'PUT',
   })
   return handleResponse(response)
