@@ -17,17 +17,16 @@ export const createBill = async ({ shopName, gst, customerGstNumber = '', skipSt
 
   const normalizedProducts = (products || []).map((p) => ({
     productName: p.productName,
-    sellingPrice: Number(p.sellingPrice || p.price || p.mrp || 0),
+    price: Number(p.sellingPrice || p.price || p.mrp || 0),
     mrp: Number(p.mrp || p.price || p.sellingPrice || 0),
     qty: Number(p.qty ?? p.quantity ?? 1),
   }))
 
-  const response = await fetch(getApiUrl(`/bill?${params}`), {
+  const response = await fetch(getApiUrl(`/bill?${params.toString()}`), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       products: normalizedProducts,
-      prodcuts: normalizedProducts,
     }),
   })
   return handleResponse(response)
