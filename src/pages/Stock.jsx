@@ -54,7 +54,7 @@ function Stock() {
 
   const handleAddQty = async (product, qtyToAdd) => {
     try {
-      const keyPrice = product.mrp ?? product.sellingPrice ?? product.price ?? 0
+      const keyPrice = product.sellingPrice ?? product.mrp ?? product.price ?? 0
       await updateStockQty(product.name, keyPrice, qtyToAdd)
       refetch()
     } catch (error) {
@@ -66,7 +66,7 @@ function Stock() {
   const handleSaveGst = async (product) => {
     if (!newGstRate) return
     try {
-      const keyPrice = product.mrp ?? product.sellingPrice ?? product.price ?? 0
+      const keyPrice = product.sellingPrice ?? product.mrp ?? product.price ?? 0
       await updateGstRate(product.name, keyPrice, parseFloat(newGstRate))
       setEditingGst(null)
       setNewGstRate('')
