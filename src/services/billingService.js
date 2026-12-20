@@ -10,26 +10,53 @@ const handleResponse = async (response) => {
   return response.json()
 }
 
-export const createBill = async ({ shopName, gst, customerGstNumber = '', skipStockCheck = false, products }) => {
-  const params = new URLSearchParams({ shopName, gst: String(gst) })
-  if (customerGstNumber) params.append('customerGstNumber', customerGstNumber)
-  if (skipStockCheck) params.append('skipStockCheck', 'true')
+export const createBill = async ({
+  shopName,
+  gst,
+  customerGstNumber = '',
+  customerId,
+  skipStockCheck = false,
+  products
+}) => {
+  const params = new URLSearchParams({
+    shopName,
+    gst: String(gst)
+  })
+
+  if (customerGstNumber) {
+    params.append('customerGstNumber', customerGstNumber)
+  }
+
+  if (customerId) {
+    params.append('customerId', String(customerId))
+  }
+
+  if (skipStockCheck) {
+    params.append('skipStockCheck', 'true')
+  }
 
   const normalizedProducts = (products || []).map((p) => ({
     productName: p.productName,
     price: Number(p.price || p.sellingPrice || p.mrp || 0),
     mrp: Number(p.mrp || p.price || p.sellingPrice || 0),
-    qty: Number(p.qty ?? p.quantity ?? 1),
+    qty: Number(p.qty ?? p.quantity ?? 1)
   }))
 
   const response = await fetch(getApiUrl(`/bill?${params}`), {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json'
+    },
     body: JSON.stringify({
-      prodcuts: normalizedProducts,
-    }),
+      prodcuts: normalizedProducts
+    })
   })
+
   return handleResponse(response)
+}
+export const searchCustomersByShopName = async (shopName) => {
+  const url = `/customers/search?shopName=${encodeURIComponent(shopName)}`
+  return handleResponse(await fetch(getApiUrl(url)))
 }
 
 export const getTodayBills = async () => {

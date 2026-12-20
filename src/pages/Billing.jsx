@@ -1,9 +1,16 @@
-import { useState } from 'react'
+
 import Card from '../components/Card'
 import BillInvoice from '../components/BillInvoice'
 import useFetch from '../hooks/useFetch'
-import { createBill, getTodayBills, getWeekBills, getMonthBills } from '../services/billingService'
 import { formatPrice, formatDate } from '../helpers/formatters'
+import { useState, useEffect } from 'react'
+import {
+  createBill,
+  getTodayBills,
+  getWeekBills,
+  getMonthBills,
+  searchCustomersByShopName
+} from '../services/billingService'
 import './Billing.css'
 
 function Billing() {
@@ -25,6 +32,38 @@ function Billing() {
     skipStockCheck: false,
     products: [],
   })
+const [customerSuggestions, setCustomerSuggestions] = useState([])
+const [selectedCustomer, setSelectedCustomer] = useState(null)
+const [searchingCustomers, setSearchingCustomers] = useState(false)
+
+useEffect(() => {
+  if (
+    billData.shopName.trim().length < 2 ||
+    selectedCustomer?.shopName === billData.shopName
+  ) {
+    setCustomerSuggestions([])
+    return
+  }
+
+  const timer = setTimeout(async () => {
+    try {
+      setSearchingCustomers(true)
+
+      const customers = await searchCustomersByShopName(
+        billData.shopName.trim()
+      )
+
+      setCustomerSuggestions(customers || [])
+    } catch (error) {
+      console.error('Customer search failed:', error)
+      setCustomerSuggestions([])
+    } finally {
+      setSearchingCustomers(false)
+    }
+  }, 300)
+
+  return () => clearTimeout(timer)
+}, [billData.shopName, selectedCustomer])
 
   const [selectedProductKey, setSelectedProductKey] = useState('')
   const [quantity, setQuantity] = useState(1)
@@ -98,16 +137,37 @@ const calculateSubtotal = () =>
     0
   )
   const canCreate = billData.shopName.trim() !== '' && billData.products.length > 0
+const handleSelectCustomer = (customer) => {
+  setSelectedCustomer(customer)
+  setCustomerSuggestions([])
 
+  setBillData((prev) => ({
+    ...prev,
+    shopName: customer.shopName,
+    customerGstNumber: customer.gstNumber || prev.customerGstNumber
+  }))
+}
   const handleCreateBill = async () => {
     if (!canCreate) return
     setCreating(true)
     setCreateError(null)
 
     try {
-      const result = await createBill(billData)
+      const result = await createBill({
+        ...billData,
+        customerId: selectedCustomer?.id || null
+      })
       setPreviewBill(result)
-      setBillData({ shopName: '', gst: false, customerGstNumber: '', skipStockCheck: false, products: [] })
+      setSelectedCustomer(null)
+      setCustomerSuggestions([])
+
+      setBillData({
+        shopName: '',
+        gst: false,
+        customerGstNumber: '',
+        skipStockCheck: false,
+        products: []
+      })
     } catch (error) {
       setCreateError(error.message || 'Failed to create bill. Check if backend is running.')
       console.error('Error creating bill:', error)
@@ -168,19 +228,62 @@ const calculateSubtotal = () =>
         <div className="billing-layout">
           <div className="bill-form">
             <Card title="Bill Details">
-              <div className={`form-group ${!billData.shopName.trim() && billData.products.length > 0 ? 'field-required' : ''}`}>
-                <label>Shop Name</label>
-                <input
-                  type="text"
-                  value={billData.shopName}
-                  onChange={(e) => setBillData({ ...billData, shopName: e.target.value })}
-                  placeholder="Enter shop name"
-                />
-                {!billData.shopName.trim() && billData.products.length > 0 && (
-                  <span className="field-hint">Required to create bill</span>
-                )}
-              </div>
 
+
+<div className={`form-group ${!billData.shopName.trim() && billData.products.length > 0 ? 'field-required' : ''}`}>
+  <label>Shop Name</label>
+
+  <input
+    type="text"
+    value={billData.shopName}
+    onChange={(e) => {
+      const value = e.target.value
+
+      setSelectedCustomer(null)
+
+      setBillData((prev) => ({
+        ...prev,
+        shopName: value,
+        customerGstNumber: ''
+      }))
+    }}
+    placeholder="Search customer by shop name"
+    autoComplete="off"
+  />
+
+  {searchingCustomers && <small>Searching customers...</small>}
+
+  {customerSuggestions.length > 0 && (
+    <div className="customer-suggestions">
+      {customerSuggestions.map((customer) => (
+        <div
+          key={customer.id}
+          className="customer-suggestion"
+          onClick={() => handleSelectCustomer(customer)}
+        >
+          <strong>{customer.shopName}</strong>
+          <small>
+            {customer.customerName} | {customer.mobileNumber}
+          </small>
+        </div>
+      ))}
+    </div>
+  )}
+
+  {selectedCustomer && (
+    <div className="selected-customer">
+      <strong>Customer details loaded</strong>
+      <p>Name: {selectedCustomer.customerName}</p>
+      <p>Mobile: {selectedCustomer.mobileNumber}</p>
+      <p>Address: {selectedCustomer.address}</p>
+      <p>GST: {selectedCustomer.gstNumber || 'Not available'}</p>
+    </div>
+  )}
+
+  {!billData.shopName.trim() && billData.products.length > 0 && (
+    <span className="field-hint">Required to create bill</span>
+  )}
+</div>
               <div className="gst-options">
                 <label>
                   <input

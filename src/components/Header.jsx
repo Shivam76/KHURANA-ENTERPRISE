@@ -14,6 +14,12 @@ function Header() {
           <NavLink to="/stock" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>Stock</NavLink>
           <NavLink to="/billing" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>Billing</NavLink>
           <NavLink to="/sales" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>Sales</NavLink>
+          <NavLink
+            to="/customers"
+            className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+          >
+            Customers
+          </NavLink>
         </nav>
       </div>
     </header>
