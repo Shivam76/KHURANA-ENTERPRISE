@@ -112,7 +112,8 @@ function Stock() {
                   name="sellingPrice"
                   value={formData.sellingPrice}
                   onChange={handleInputChange}
-                  min="1"
+                  min="0.01"
+                    step="0.01"
                   required
                 />
               </div>
@@ -125,7 +126,8 @@ function Stock() {
                   name="mrp"
                   value={formData.mrp}
                   onChange={handleInputChange}
-                  min="1"
+                  min="0.01"
+                    step="0.01"
                 />
               </div>
               <div className="form-group">
@@ -213,7 +215,8 @@ function Stock() {
               {product.hsnCode > 0 && <p><strong>HSN Code:</strong> {product.hsnCode}</p>}
               <p>
                 <strong>GST:</strong>{' '}
-                {product.cgstRate ?? product.gstRate ?? 0}% CGST / {product.sgstRate ?? product.gstRate ?? 0}% SGST
+                {product.cgstRate ?? product.cGstRate ?? product.gstRate ?? 0}% CGST /
+                {product.sgstRate ?? product.sGstRate ?? product.gstRate ?? 0}% SGST
               </p>
               <div className="product-actions">
                 <button
